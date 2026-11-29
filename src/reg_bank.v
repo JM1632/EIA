@@ -29,6 +29,7 @@ module reg_bank (
     output wire [7:0]  rdata,   // Contenido del registro que indica addr
     output wire [2:0]  ch_en,   // CTRL bits 0-2: 1 = canal encendido
     output wire [2:0]  ch_inv,  // CTRL bits 3-5: 1 = polaridad invertida
+    output wire        presc_en,
     output wire [15:0] presc,   // {PRESC_H, PRESC_L}
     output wire [7:0]  duty0,   // DUTY0
     output wire [7:0]  duty1,   // DUTY1
@@ -113,6 +114,7 @@ module reg_bank (
     assign rdata  = rdata_reg;
     assign ch_en  = ctrl_reg[2:0];
     assign ch_inv = ctrl_reg[5:3];
+    assign presc_en = ctrl_reg[7];
     assign presc  = {presc_h_reg, presc_l_reg};
     assign duty0  = duty0_reg;
     assign duty1  = duty1_reg;
