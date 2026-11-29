@@ -41,6 +41,7 @@ module tt_um_jm1632_pwm_spi (
 
   // Banco de registros -> núcleo PWM
   wire [2:0]  ch_en, ch_inv;
+  wire        presc_en;
   wire [15:0] presc;
   wire [7:0]  duty0, duty1, duty2;
 
@@ -91,6 +92,7 @@ module tt_um_jm1632_pwm_spi (
       .rdata (rdata),
       .ch_en (ch_en),
       .ch_inv(ch_inv),
+      .presc_en(presc_en),
       .presc (presc),
       .duty0 (duty0),
       .duty1 (duty1),
@@ -104,6 +106,7 @@ module tt_um_jm1632_pwm_spi (
   prescaler u_presc (
       .clk  (clk),
       .rst_n(rst_n),
+      .en   (presc_en),
       .presc(presc),
       .tick (tick)
   );
