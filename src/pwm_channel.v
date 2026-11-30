@@ -7,9 +7,6 @@
  * - Polaridad: XOR con inv.
  * - Habilitación: con en = 0 la salida vale inv (nivel de reposo).
  * - Salida registrada en un flip-flop (sin glitches).
- *
- * ESQUELETO: los puertos son el contrato acordado, no cambiarlos sin
- * acordarlo con todo el equipo. Reemplazar los assign por la lógica real.
  */
 
 `default_nettype none
@@ -25,10 +22,24 @@ module pwm_channel (
     output wire       pwm_out      // Onda PWM (pin uo_out[0], [1] o [2])
 );
 
-  // TODO: implementar
-  assign pwm_out = 1'b0;
+  reg [7:0] duty_buf;   // Pieza 1: buffer del duty (8 flip-flops)
+  reg       pwm_q;      // Pieza 5: flip-flop de salida
 
-  // Quitar de aquí cada entrada a medida que se use
-  wire _unused = &{clk, rst_n, cnt, period_end, duty_in, en, inv, 1'b0};
+  wire comp = (cnt < duty_buf);     // Pieza 2: comparador
+  wire onda = comp ^ inv;           // Pieza 3: XOR de polaridad
+  wire sel  = en ? onda : inv;      // Pieza 4: selector de habilitación
+
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      duty_buf <= 8'd0;
+      pwm_q    <= 1'b0;
+    end else begin
+      if (period_end)
+        duty_buf <= duty_in;        // Pieza 1: doble buffer
+      pwm_q <= sel;                 // Pieza 5: salida registrada
+    end
+  end
+
+  assign pwm_out = pwm_q;
 
 endmodule

@@ -21,7 +21,7 @@ se configuran desde un microcontrolador por SPI (modo 0, tramas de 16 bits).
 
 | Dir. | Nombre  | Contenido |
 |------|---------|-----------|
-| 0x00 | CTRL    | Bits 0-2: habilitar canal 0-2 · Bits 3-5: invertir canal 0-2 |
+| 0x00 | CTRL    | Bits 0-2: habilitar canal 0-2 · Bits 3-5: invertir canal 0-2 · Bit 7: habilitar el prescaler |
 | 0x01 | PRESC_L | Byte bajo del prescaler |
 | 0x02 | PRESC_H | Byte alto del prescaler |
 | 0x03 | DUTY0   | Duty del canal 0 (0-255) |
@@ -31,13 +31,17 @@ se configuran desde un microcontrolador por SPI (modo 0, tramas de 16 bits).
 
 Frecuencia del PWM: `clk / ((PRESC + 1) × 256)`.
 
+Con CTRL bit 7 = 0 (valor tras el reset) el prescaler no cuenta y el PWM queda congelado. Al ponerlo en 1
+la cuenta del prescaler arranca desde 0.
+
 ## How to test
 
 1. Conecta un microcontrolador por SPI modo 0: SCK a `ui[0]`, MOSI a `ui[1]`, CS_n a `ui[2]` y MISO a `uo[3]`.
    SCK debe ser como mucho `clk / 8` (1 MHz con `clk` a 10 MHz).
 2. Lee el registro ID (primer byte `0x06`, bit 7 = 0): debe responder `0xA5`.
-3. Escribe el prescaler, los duty y por último CTRL para encender los canales. Para escribir, pon el bit 7 del
-   primer byte en 1, por ejemplo `0x83 0x80` pone DUTY0 = 128 (50 %).
+3. Escribe el prescaler, los duty y por último CTRL para encender los canales y el prescaler. Para escribir, pon
+   el bit 7 del primer byte en 1, por ejemplo `0x83 0x80` pone DUTY0 = 128 (50 %) y `0x80 0x87` enciende los
+   3 canales y el prescaler.
 4. Observa las ondas en `uo[0]`-`uo[2]` y el pulso de fin de periodo en `uo[4]`.
 
 ## External hardware
