@@ -47,13 +47,16 @@ module spi_slave (
   assign miso = ~csn & out_reg[7];
 
   always @(posedge clk  or negedge rst_n) begin
-    
-    if (!rst_n)begin      //reset internal registers on reset
-      b_counter <= 5'b0_0000;
-      in_reg <= 8'b0000_0000;
-      out_reg <= 8'b0000_0000;
-      is_write <= 0;
+    if (!rst_n) begin   //reset internal registers on reset
+      b_counter <= 5'd0;
+      in_reg    <= 8'd0;
+      out_reg   <= 8'd0;
+      is_write  <= 1'b0;
+      addr_r    <= 7'd0;
+      wdata_r   <= 8'd0;
+      wr_en_r   <= 1'b0;
     end else begin
+      
       wr_en_r <= 1'b0;
 
       if (csn) begin
