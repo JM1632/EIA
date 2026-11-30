@@ -72,7 +72,7 @@ module spi_slave (
             addr_r <= {in_reg[5:0], mosi};  
           end
 
-          if(b_counter == 5'd15)begin   //Dato: assign wdata & wr_en
+          if(b_counter == 5'd15)begin   // Dato: assign wdata & wr_en
             if(is_write) begin
               wdata_r <= {in_reg[6:0], mosi};
               wr_en_r <= 1'b1;
