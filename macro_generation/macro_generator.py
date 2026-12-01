@@ -10,7 +10,7 @@ macros_dir = os.path.join(script_dir, "../macros")
 os.makedirs(macros_dir, exist_ok=True)
 
 # GF180 (gf180mcuD) layers, as used by Tiny Tapeout's own GF logo generator
-ART_LAYER, ART_DATATYPE = 42, 0           # Metal4
+ART_LAYER, ART_DATATYPE = 42, 0           # Metal3
 BOUNDARY_LAYER, BOUNDARY_DATATYPE = 0, 0  # PR boundary
 NOFILL_LAYER, NOFILL_DATATYPE = 152, 5    # keeps metal fill out of the art
 
@@ -37,9 +37,10 @@ def write_lef(filename, cell_name, bounds):
         f.write(f"   FOREIGN {cell_name} 0 0 ;\n")
         f.write(f"   SIZE {width:.3f} BY {height:.3f} ;\n")
         f.write("   SYMMETRY X Y ;\n")
-        # Signal routing in GF tiles can use Metal4: keep it out of the art
+        # Keep signal wires out of the art. Only Metal3 is blocked, so the
+        # Metal4 power stripes can still run over the logo from bottom to top.
         f.write("   OBS\n")
-        f.write("      LAYER Metal4 ;\n")
+        f.write("      LAYER Metal3 ;\n")
         f.write(f"         RECT 0.000 0.000 {width:.3f} {height:.3f} ;\n")
         f.write("   END\n")
         f.write(f"END {cell_name}\n")

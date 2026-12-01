@@ -13,7 +13,7 @@ MACRO EIA_LOGO
    SIZE 80.000 BY 60.000 ;
    SYMMETRY X Y ;
    OBS
-      LAYER Metal4 ;
+      LAYER Metal3 ;
          RECT 0.000 0.000 80.000 60.000 ;
    END
 END EIA_LOGO
