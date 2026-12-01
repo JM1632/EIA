@@ -10,7 +10,7 @@ macros_dir = os.path.join(script_dir, "../macros")
 os.makedirs(macros_dir, exist_ok=True)
 
 # GF180 (gf180mcuD) layers, as used by Tiny Tapeout's own GF logo generator
-ART_LAYER, ART_DATATYPE = 46, 0           # Metal4
+ART_LAYER, ART_DATATYPE = 42, 0           # Metal4
 BOUNDARY_LAYER, BOUNDARY_DATATYPE = 0, 0  # PR boundary
 NOFILL_LAYER, NOFILL_DATATYPE = 152, 5    # keeps metal fill out of the art
 
