@@ -1,9 +1,9 @@
 # Tiny Tapeout project information
 project:
-  title:        "PWM de 3 canales por SPI"      # Project title
+  title:        "3-Channel SPI PWM Controller"      # Project title
   author:       "Open Silicon Bootcamp - EIA"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Tres salidas PWM con duty, frecuencia, encendido y polaridad configurables por SPI"      # One line description of what your project does
+  description:  "Three PWM outputs with duty cycle, frequency, enable and polarity configurable over SPI"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     10000000      # Clock frequency in Hz (or 0 if not applicable)
 
@@ -43,7 +43,7 @@ pinout:
   uo[1]: "PWM1"
   uo[2]: "PWM2"
   uo[3]: "MISO"
-  uo[4]: "PERIOD"
+  uo[4]: "PERIOD_END"
   uo[5]: ""
   uo[6]: ""
   uo[7]: ""
