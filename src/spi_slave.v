@@ -9,9 +9,9 @@
  * escritura, se copia wdata y se genera wr_en durante un ciclo.
  * MISO: carga rdata en la bajada tras el bit 8; vale 0 si csn = 1.
  *
- * ESQUELETO: los puertos son el contrato acordado, no cambiarlos sin
- * acordarlo con todo el equipo. Reemplazar los assign por la lógica real.
- */
+ * Los puertos son el contrato acordado: no cambiarlos sin acordarlo
+ * con todo el equipo.
+*/
 
 `default_nettype none
 
@@ -29,13 +29,67 @@ module spi_slave (
     output wire       miso       // Bit hacia el maestro (pin uo_out[3])
 );
 
-  // TODO: implementar
-  assign addr  = 7'd0;
-  assign wdata = 8'd0;
-  assign wr_en = 1'b0;
-  assign miso  = 1'b0;
+  // Registros internos
+  reg [4:0] b_counter;  // bits recibidos en la trama (0 a 16)
+  reg [7:0] in_reg;  // 8 bit register for MOSI
+    reg [7:0] out_reg;  // 8 bit register for MISO
+  reg is_write;   // 1 = escritura, 0 = lectura
 
-  // Quitar de aquí cada entrada a medida que se use
-  wire _unused = &{clk, rst_n, csn, mosi, sck_rise, sck_fall, rdata, 1'b0};
+  // Registros auxiliares para las salidas
+  reg [6:0] addr_r; // dirección
+  reg [7:0] wdata_r; // dato a escribir
+  reg wr_en_r; // escritura enable
+
+  // Asignación de salidas
+  assign addr  = addr_r;
+  assign wdata = wdata_r;
+  assign wr_en = wr_en_r;
+  assign miso = ~csn & out_reg[7];
+
+  
+
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      b_counter <= 5'd0;
+      in_reg <= 8'd0;
+      out_reg <= 8'd0;
+      is_write <= 1'b0;
+      addr_r <= 7'd0;
+      wdata_r <= 8'd0;
+      wr_en_r <= 1'b0;
+    end else begin
+      wr_en_r <= 1'b0; // wr_en dura un solo ciclo
+
+      if (csn) begin // reinicia contador y salida
+        b_counter <= 5'd0;
+        out_reg <= 8'd0;
+      end else begin
+
+        if (sck_rise && b_counter != 5'd16) begin  // tope
+          b_counter <= b_counter + 5'd1;
+          in_reg <= {in_reg[6:0], mosi};
+
+        if (b_counter == 5'd7) begin
+            is_write <= in_reg[6];
+            addr_r <= {in_reg[5:0], mosi};
+          end
+
+        if (b_counter == 5'd15 && is_write) begin // dato: assign wdata & wr_en
+            wdata_r <= {in_reg[6:0], mosi};
+            wr_en_r <= 1'b1;
+          end
+        end
+
+        if (sck_fall) begin // salida MISO
+          if (b_counter == 5'd8)
+            out_reg <= rdata;
+          else if (b_counter > 5'd8 && b_counter < 5'd16)
+            out_reg <= out_reg << 1;
+        end
+
+      end
+    end
+  end
 
 endmodule
+
