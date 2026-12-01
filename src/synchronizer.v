@@ -24,13 +24,39 @@ module synchronizer (
     output wire sck_fall   // Pulso de un ciclo: SCK acaba de bajar
 );
 
-  // TODO: implementar
-  assign mosi     = 1'b0;
-  assign csn      = 1'b1;  // CS inactivo mientras no haya lógica
-  assign sck_rise = 1'b0;
-  assign sck_fall = 1'b0;
+  // Fila SCK: FF1 -> FF2 (ahora) -> FF3 (antes)
+  reg sck_ff1, sck_ff2, sck_ff3;
+  // Fila MOSI: FF1 -> FF2
+  reg mosi_ff1, mosi_ff2;
+  // Fila CS_n: FF1 -> FF2 (reset en 1)
+  reg csn_ff1, csn_ff2;
 
-  // Quitar de aquí cada entrada a medida que se use
-  wire _unused = &{clk, rst_n, sck_in, mosi_in, csn_in, 1'b0};
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      sck_ff1  <= 1'b0;
+      sck_ff2  <= 1'b0;
+      sck_ff3  <= 1'b0;
+      mosi_ff1 <= 1'b0;
+      mosi_ff2 <= 1'b0;
+      csn_ff1  <= 1'b1;  // CS inactivo tras el reset
+      csn_ff2  <= 1'b1;
+    end else begin
+      sck_ff1  <= sck_in;
+      sck_ff2  <= sck_ff1;
+      sck_ff3  <= sck_ff2;
+      mosi_ff1 <= mosi_in;
+      mosi_ff2 <= mosi_ff1;
+      csn_ff1  <= csn_in;
+      csn_ff2  <= csn_ff1;
+    end
+  end
+
+  // Detector de flancos (combinacional): compara antes (FF3) con ahora (FF2)
+  assign sck_rise = ~sck_ff3 &  sck_ff2;
+  assign sck_fall =  sck_ff3 & ~sck_ff2;
+
+  // Salidas hacia el esclavo SPI
+  assign mosi = mosi_ff2;
+  assign csn  = csn_ff2;
 
 endmodule

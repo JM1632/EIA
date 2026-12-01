@@ -3,7 +3,7 @@
 # Test del banco de registros (Subgrupo 3)
 #
 # Contrato:
-#   0x00 CTRL     bits 0-2 -> ch_en, bits 3-5 -> ch_inv
+#   0x00 CTRL     bits 0-2 -> ch_en, bits 3-5 -> ch_inv, bit 7 -> presc_en
 #   0x01 PRESC_L  \
 #   0x02 PRESC_H  / presc = {PRESC_H, PRESC_L}
 #   0x03 DUTY0, 0x04 DUTY1, 0x05 DUTY2
@@ -27,8 +27,8 @@ CTRL, PRESC_L, PRESC_H, DUTY0, DUTY1, DUTY2, ID = range(7)
 NOMBRES = ["CTRL", "PRESC_L", "PRESC_H", "DUTY0", "DUTY1", "DUTY2", "ID"]
 ID_VALOR = 0xA5
 
-# Los bits 6-7 de CTRL están libres: el test no comprueba qué se lee en ellos.
-MASCARA = {CTRL: 0x3F}
+# El bit 6 de CTRL está libre: el test no comprueba qué se lee en él.
+MASCARA = {CTRL: 0xBF}
 
 
 async def iniciar(dut):
@@ -70,6 +70,7 @@ async def comprobar(dut, esperado):
     ctrl = esperado[CTRL]
     assert int(dut.ch_en.value) == ctrl & 0b111, "ch_en debe ser CTRL[2:0]"
     assert int(dut.ch_inv.value) == (ctrl >> 3) & 0b111, "ch_inv debe ser CTRL[5:3]"
+    assert int(dut.presc_en.value) == (ctrl >> 7) & 1, "presc_en debe ser CTRL[7]"
     presc = (esperado[PRESC_H] << 8) | esperado[PRESC_L]
     assert int(dut.presc.value) == presc, \
         f"presc debe ser {{PRESC_H, PRESC_L}} = 0x{presc:04X}, se leyó 0x{int(dut.presc.value):04X}"
@@ -94,7 +95,7 @@ async def test_escribir_y_leer(dut):
     """Cada registro guarda lo que se le escribe y no toca a los demás."""
     await iniciar(dut)
     esperado = inicial()
-    valores = {CTRL: 0b00_110_101, PRESC_L: 0x34, PRESC_H: 0x12, DUTY0: 10, DUTY1: 128, DUTY2: 255}
+    valores = {CTRL: 0b10_110_101, PRESC_L: 0x34, PRESC_H: 0x12, DUTY0: 10, DUTY1: 128, DUTY2: 255}
     for addr, dato in valores.items():
         await escribir(dut, addr, dato)
         esperado[addr] = dato
@@ -103,11 +104,16 @@ async def test_escribir_y_leer(dut):
 
 @cocotb.test()
 async def test_salidas(dut):
-    """ch_en, ch_inv y presc salen de los bits correctos."""
+    """ch_en, ch_inv, presc_en y presc salen de los bits correctos."""
     await iniciar(dut)
     await escribir(dut, CTRL, 0b00_110_101)
     assert int(dut.ch_en.value) == 0b101, "ch_en debe ser CTRL[2:0] = 0b101"
     assert int(dut.ch_inv.value) == 0b110, "ch_inv debe ser CTRL[5:3] = 0b110"
+    assert int(dut.presc_en.value) == 0, "con CTRL[7] = 0, presc_en debe valer 0"
+    await escribir(dut, CTRL, 0b1000_0000)
+    assert int(dut.presc_en.value) == 1, "con CTRL[7] = 1, presc_en debe valer 1"
+    assert int(dut.ch_en.value) == 0 and int(dut.ch_inv.value) == 0, \
+        "CTRL = 0x80 solo enciende presc_en: ch_en y ch_inv deben valer 0"
     await escribir(dut, PRESC_L, 0xCD)
     await escribir(dut, PRESC_H, 0xAB)
     assert int(dut.presc.value) == 0xABCD, "presc = {PRESC_H, PRESC_L}: ¿bytes al revés?"
