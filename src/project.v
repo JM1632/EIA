@@ -185,6 +185,6 @@ module tt_um_jm1632_pwm_spi (
 
   //EIA Logo
   (* keep *)
-  EIA_LOGO logo;
+  EIA_LOGO logo();
 
 endmodule
