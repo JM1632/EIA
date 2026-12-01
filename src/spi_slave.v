@@ -46,8 +46,7 @@ module spi_slave (
   assign wr_en = wr_en_r;
   assign miso = ~csn & out_reg[7];
 
-  // in_reg[7] - marca para el linter
-  wire _unused = &{in_reg[7], 1'b0};
+  
 
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
