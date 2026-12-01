@@ -29,6 +29,8 @@ VERILOG_SOURCES += $(PDK_ROOT)/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilo
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
 
+# Empty stand-in for the silicon-art macro (the netlist instantiates it)
+VERILOG_SOURCES += $(PWD)/eia_logo_stub.v
 endif
 
 # Allow sharing configuration between design and testbench via `include`:
