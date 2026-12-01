@@ -15,6 +15,10 @@
 
 `default_nettype none
 
+(* blackbox *) (* keep *)
+module EIA_LOGO ();
+endmodule
+
 module tt_um_jm1632_pwm_spi (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
@@ -175,5 +179,9 @@ module tt_um_jm1632_pwm_spi (
 
   // Entradas sin uso
   wire _unused = &{ena, ui_in[7:3], uio_in, 1'b0};
+
+  //EIA Logo
+  (* keep *)
+  EIA_LOGO logo;
 
 endmodule

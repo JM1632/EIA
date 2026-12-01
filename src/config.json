@@ -33,6 +33,24 @@
 
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
 
+  "//": "Silicon art: the EIA owl logo macro (files in macros/ at the repo root)",
+  "MACROS": {
+    "EIA_LOGO": {
+      "instances": {
+        "logo": {
+          "location": [15, 10],
+          "orientation": "N"
+        }
+      },
+      "gds": ["dir::../macros/EIA_LOGO.gds"],
+      "lef": ["dir::../macros/EIA_LOGO.lef"]
+    }
+  },
+
+  "//": "The logo has no pins or power, so don't treat it as a disconnected error",
+  "IGNORE_DISCONNECTED_MODULES": ["EIA_LOGO", "logo"],
+  "ERROR_ON_DISCONNECTED_PINS": false,
+
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
   "//": "!!! DO NOT CHANGE ANYTHING BELOW THIS POINT !!!",
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
